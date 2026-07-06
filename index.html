@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Private Room Helper</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- App Header -->
+    <header class="app-header">
+      <div class="app-header-left">
+        <span class="app-logo">&#9671;</span>
+        <span class="app-title">Private Room Helper</span>
+      </div>
+      <div class="app-header-right">
+        <button id="btnServerTab" class="btn-server-tab" aria-label="Open server tab">Server</button>
+        <button id="btnSettings" class="btn-icon" aria-label="Open settings" title="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="app-body">
+
+      <!-- Preset Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <span class="sidebar-title">Presets</span>
+          <button id="btnNew" class="btn-new" aria-label="New preset" title="New preset">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New
+          </button>
+        </div>
+        <div id="syncBar" class="sync-bar hidden">
+          <span id="syncStatusDot" class="sync-dot" title="Sync status"></span>
+          <button id="btnPullAll" class="btn-sync" aria-label="Pull all presets from server" title="Pull from server">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+            Pull
+          </button>
+          <button id="btnPushAll" class="btn-sync" aria-label="Push all presets to server" title="Push to server">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 7 12 3 8 7"/><line x1="12" y1="21" x2="12" y2="3"/></svg>
+            Push
+          </button>
+        </div>
+        <ul id="presetList" class="preset-list" aria-label="Preset list"></ul>
+      </aside>
+
+      <!-- Preset Editor -->
+      <main class="editor-area" id="editorArea">
+        <div class="editor-toolbar">
+          <h2 id="editorTitle" class="editor-heading">New Preset</h2>
+          <div class="editor-actions">
+            <button id="btnSave" class="btn-save" aria-label="Save preset">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save
+            </button>
+            <button id="btnDelete" class="btn-delete" aria-label="Delete preset" disabled>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+              Delete
+            </button>
+          </div>
+        </div>
+
+        <form id="presetForm" class="preset-form" autocomplete="off">
+
+          <!-- Preset Name Hero -->
+          <div class="preset-name-hero">
+            <label for="name">Preset Name</label>
+            <input id="name" type="text" placeholder="Enter a preset name..." aria-label="Name">
+          </div>
+
+          <!-- Section: Basic -->
+          <div class="form-section">
+            <div class="form-section-title">Basic Info</div>
+            <div class="form-grid form-grid-2">
+              <div class="form-field">
+                <label for="manualMaxPlayers">Max Players</label>
+                <input id="manualMaxPlayers" type="number" min="1" max="100" value="32" aria-label="Manual max players">
+              </div>
+              <div class="form-field">
+                <label for="completions">Completions</label>
+                <input id="completions" type="number" min="0" value="0" aria-label="Completions">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section: Seeds -->
+          <div class="form-section">
+            <div class="form-section-title">
+              Seeds
+              <button id="btnPasteSeeds" class="btn-inline" type="button" aria-label="Paste seeds">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Paste
+              </button>
+            </div>
+            <div class="form-grid form-grid-4">
+              <div class="form-field">
+                <label for="overworldSeed">Overworld</label>
+                <input id="overworldSeed" type="text" placeholder="—" aria-label="Overworld seed">
+              </div>
+              <div class="form-field">
+                <label for="netherSeed">Nether</label>
+                <input id="netherSeed" type="text" placeholder="—" aria-label="Nether seed">
+              </div>
+              <div class="form-field">
+                <label for="theEndSeed">The End</label>
+                <input id="theEndSeed" type="text" placeholder="—" aria-label="The End seed">
+              </div>
+              <div class="form-field">
+                <label for="rngSeed">RNG</label>
+                <input id="rngSeed" type="text" placeholder="—" aria-label="RNG seed">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section: Timing -->
+          <div class="form-section">
+            <div class="form-section-title">Timing</div>
+            <div class="form-grid form-grid-2">
+              <div class="form-field">
+                <label for="timeLimit">Time Limit <span class="label-unit">sec</span><span class="timing-hint" id="hintTimeLimit"></span></label>
+                <input id="timeLimit" type="number" min="0" value="0" aria-label="Time limit">
+              </div>
+              <div class="form-field">
+                <label for="timeAttack">Time Attack <span class="label-unit">sec</span><span class="timing-hint" id="hintTimeAttack"></span></label>
+                <input id="timeAttack" type="number" min="0" value="0" aria-label="Time attack">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section: Gamerule -->
+          <div class="form-section">
+            <div class="form-section-title">Gamerule</div>
+            <label class="toggle-row">
+              <div class="toggle-switch">
+                <input type="checkbox" id="gameruleDefault" checked>
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </div>
+              <span class="toggle-label">Use Default Gamerule</span>
+            </label>
+            <div id="gameruleAdvanced" class="form-grid form-grid-1 hidden">
+              <div class="form-field">
+                <label for="flagList">Custom Flags <span class="label-unit">comma-separated</span></label>
+                <input id="flagList" type="text" placeholder="e.g. 536887239,1" aria-label="Flag list">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section: Command -->
+          <div class="form-section">
+            <div class="form-section-title">Command</div>
+            <div class="form-grid form-grid-1">
+              <label class="toggle-row">
+                <div class="toggle-switch">
+                  <input type="checkbox" id="disableCmdFeedback">
+                  <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                </div>
+                <span class="toggle-label">Disable Command Feedback in Chat</span>
+              </label>
+              <div class="form-field">
+                <label for="command">Command String</label>
+                <input id="command" type="text" placeholder="/command..." aria-label="Command">
+              </div>
+              <div class="form-field">
+                <label for="creativePlayers">Creative Mode Players <span class="label-unit">comma-separated</span></label>
+                <div class="input-action-row">
+                  <input id="creativePlayers" type="text" placeholder="player1,player2" aria-label="Creative mode players">
+                  <button type="button" id="btnApplyCreative" class="btn-secondary" aria-label="Apply creative commands">Apply</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section: Custom Loot -->
+          <div class="form-section">
+            <div class="form-section-title">
+              Custom Loot
+              <button type="button" id="btnAddLoot" class="btn-inline" aria-label="Add loot entry">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add
+              </button>
+            </div>
+            <div id="lootList" class="loot-list"></div>
+          </div>
+
+          <!-- Loot row template (hidden) -->
+          <template id="lootRowTemplate">
+            <div class="loot-row">
+              <div class="loot-row-fields">
+                <div class="form-field">
+                  <label>Coords <span class="label-unit">x y z</span>
+                    <button type="button" class="btn-paste-coords btn-inline" aria-label="Paste coords">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                      Paste
+                    </button>
+                  </label>
+                  <input type="text" class="loot-coords" placeholder="1596 53 -1493" aria-label="Loot coords">
+                </div>
+                <div class="form-field">
+                  <label>Chest Type</label>
+                  <div class="loot-chest-row">
+                    <select class="loot-chest-select">
+                      <option value="stronghold_corridor">stronghold_corridor</option>
+                      <option value="village/village_toolsmith">village/village_toolsmith</option>
+                      <option value="village/village_weaponsmith">village/village_weaponsmith</option>
+                      <option value="desert_pyramid">desert_pyramid</option>
+                      <option value="shipwreck_supply">shipwreck_supply</option>
+                      <option value="shipwreck_treasure">shipwreck_treasure</option>
+                      <option value="buried_treasure">buried_treasure</option>
+                      <option value="__custom__">custom...</option>
+                    </select>
+                    <input type="text" class="loot-chest-custom hidden" placeholder="e.g. nether_bridge" aria-label="Custom chest type">
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label>Loot Seed</label>
+                  <input type="text" class="loot-seed" placeholder="0 or leave empty" aria-label="Loot seed">
+                </div>
+              </div>
+              <div class="loot-row-preview"></div>
+              <button type="button" class="btn-loot-remove" aria-label="Remove loot entry">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </template>
+
+          <!-- Section: Advanced (collapsible) -->
+          <div class="form-section form-section-collapsible" id="advancedSection">
+            <button type="button" class="form-section-toggle" id="btnToggleAdvanced" aria-expanded="false">
+              <span class="form-section-title">Advanced</span>
+              <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="form-section-body hidden" id="advancedBody">
+              <div class="form-grid form-grid-2">
+                <div class="form-field">
+                  <label for="roomName">Room Name</label>
+                  <input id="roomName" type="text" placeholder="Room name" aria-label="Room name">
+                </div>
+                <div class="form-field">
+                  <label for="bastionType">Bastion Type</label>
+                  <input id="bastionType" type="number" min="0" max="255" value="15" aria-label="Bastion type">
+                </div>
+                <div class="form-field">
+                  <label for="seedType">Seed Type</label>
+                  <input id="seedType" type="number" min="0" max="255" value="31" aria-label="Seed type">
+                </div>
+                <div class="form-field">
+                  <label for="gameModeType">Game Mode</label>
+                  <select id="gameModeType" aria-label="Game Mode Type">
+                    <option value="default">Default</option>
+                    <option value="survival">Survival</option>
+                    <option value="creative">Creative</option>
+                    <option value="adventure">Adventure</option>
+                    <option value="spectator">Spectator</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="availableFakePlayer">Fake Player</label>
+                  <select id="availableFakePlayer" aria-label="Available Fake Player">
+                    <option value="false">Disabled</option>
+                    <option value="true">Enabled</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="fakePlayerLevel">Fake Player Level</label>
+                  <select id="fakePlayerLevel" aria-label="Fake Player Level">
+                    <option value="RANDOM">Random</option>
+                    <option value="EASY">Easy</option>
+                    <option value="NORMAL">Normal</option>
+                    <option value="HARD">Hard</option>
+                  </select>
+                </div>
+                <div class="form-field form-field-wide">
+                  <label for="waitingImageUrl">Waiting Image URL</label>
+                  <input id="waitingImageUrl" type="text" placeholder="https://..." aria-label="Waiting image URL">
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </form>
+      </main>
+    </div>
+
+    <!-- Settings Overlay -->
+    <div id="settingsOverlay" class="settings-overlay hidden" aria-hidden="true">
+      <div class="settings-panel" role="dialog" aria-label="Settings" aria-modal="true">
+        <div class="settings-header">
+          <h2 class="settings-title">Settings</h2>
+          <button id="btnCloseSettings" class="btn-icon" aria-label="Close settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="settings-body">
+
+          <div class="settings-group">
+            <div class="settings-group-title">Identity</div>
+            <div class="settings-row settings-row-col">
+              <span class="settings-row-label">Your Name</span>
+              <input id="userName" type="text" placeholder="e.g. Player1" aria-label="Your name" class="settings-path-input">
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Appearance</div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <span class="settings-row-label">Theme</span>
+              </div>
+              <select id="theme" aria-label="Theme" class="settings-select">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <span class="settings-row-label">Font Size</span>
+              </div>
+              <select id="fontSize" aria-label="Font Size" class="settings-select">
+                <option value="small">Small</option>
+                <option value="medium">Medium</option>
+                <option value="large">Large</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <span class="settings-row-label">Language</span>
+              </div>
+              <select id="language" aria-label="Language" class="settings-select">
+                <option value="en">English</option>
+                <option value="es">Español</option>
+                <option value="fr">Français</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">New Preset Defaults</div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <span class="settings-row-label">Use Default Gamerule</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="defaultGamerule" checked>
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <span class="settings-row-label">Default Max Players</span>
+              </div>
+              <input id="defaultMaxPlayers" type="number" min="1" max="100" value="32" class="settings-input-sm" aria-label="Default max players">
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <span class="settings-row-label">Default Time Limit</span>
+                <span class="settings-row-desc">seconds</span>
+              </div>
+              <input id="defaultTimeLimit" type="number" min="0" value="0" class="settings-input-sm" aria-label="Default time limit">
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <span class="settings-row-label">Default Time Attack</span>
+                <span class="settings-row-desc">seconds</span>
+              </div>
+              <input id="defaultTimeAttack" type="number" min="0" value="0" class="settings-input-sm" aria-label="Default time attack">
+            </div>
+            <div class="settings-row settings-row-col">
+              <span class="settings-row-label">Default Command</span>
+              <input id="defaultCommand" type="text" placeholder="/command..." aria-label="Default command" class="settings-path-input">
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Sync Server</div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <span class="settings-row-label">Enable Sync</span>
+                <span class="settings-row-desc">Connect to sync server</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="syncEnabled">
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <span class="settings-row-label">Auto Sync</span>
+                <span class="settings-row-desc">Push/pull automatically on save &amp; delete</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="syncAuto">
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+            <div class="settings-row settings-row-col">
+              <span class="settings-row-label">Server URL</span>
+              <div class="path-input">
+                <input id="syncUrl" type="text" placeholder="http://192.168.1.10:3000" aria-label="Sync server URL" class="settings-path-input">
+                <button id="btnPingServer" class="btn-secondary" type="button">Ping</button>
+              </div>
+            </div>
+            <div class="settings-row settings-row-col">
+              <span class="settings-row-label">Server Password</span>
+              <input id="syncPassword" type="password" placeholder="Leave empty if no auth" aria-label="Sync server password" class="settings-input">
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Storage</div>
+            <div class="settings-row settings-row-col">
+              <span class="settings-row-label">Presets Folder</span>
+              <div class="path-input">
+                <input id="presetsPath" type="text" readonly aria-label="Presets folder path" class="settings-path-input" placeholder="Default location">
+                <button id="btnBrowsePresets" class="btn-secondary" type="button">Browse</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Behaviour</div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <span class="settings-row-label">Auto-save Presets</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="autoSave" checked>
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <span class="settings-row-label">Confirm Before Delete</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="confirmDelete" checked>
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <span class="settings-row-label">Debug Mode</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="debugMode">
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <span class="settings-row-label">Backup Count</span>
+              </div>
+              <input id="backupCount" type="number" min="0" max="10" value="3" class="settings-input-sm" aria-label="Backup count">
+            </div>
+          </div>
+
+        </div>
+
+        <div class="settings-footer">
+          <button id="btnResetSettings" class="btn-danger-outline" aria-label="Reset settings">Reset to Defaults</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Server Tab Panel -->
+    <div id="serverTabOverlay" class="server-overlay hidden" aria-hidden="true">
+      <div class="server-panel" role="dialog" aria-label="Server" aria-modal="true">
+        <div class="server-panel-header">
+          <h2 class="server-panel-title">Server</h2>
+          <div class="server-panel-meta">
+            <span id="serverPanelStatus" class="server-panel-status">Not connected</span>
+            <button id="btnRefreshServer" class="btn-sync" title="Refresh">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              Refresh
+            </button>
+            <button id="btnCloseServerTab" class="btn-icon" aria-label="Close server tab">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="server-panel-body">
+          <div class="server-col">
+            <div class="server-section-title">Presets on Server</div>
+            <ul id="serverPresetList" class="server-preset-list"></ul>
+          </div>
+          <div class="server-col">
+            <div class="server-section-title">Recent Activity</div>
+            <ul id="serverActivityFeed" class="server-activity-feed"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast container -->
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+    <!-- Confirm Dialog -->
+    <div id="confirmOverlay" class="confirm-overlay hidden" aria-hidden="true">
+      <div class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <p id="confirmTitle" class="confirm-message"></p>
+        <div class="confirm-actions">
+          <button id="confirmCancel" class="btn-secondary">Cancel</button>
+          <button id="confirmOk" class="btn-danger">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <script src="renderer/app.js" type="module"></script>
+</body>
+</html>

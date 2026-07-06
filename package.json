@@ -1,0 +1,14 @@
+{
+  "name": "private-room-helper",
+  "version": "1.0.0",
+  "description": "Lightweight Electron helper GUI",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-packager . PrivateRoomHelper --overwrite --platform=win32 --arch=x64 --out=dist --prune=true"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-packager": "^17.1.0"
+  }
+}
